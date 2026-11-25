@@ -17,3 +17,7 @@ API:
 - `DELETE /api/links/:id`: remove a link
 
 Links live in memory and are gone on restart.
+
+## Security
+
+Please report security issues privately to the maintainer rather than opening a public issue.
