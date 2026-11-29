@@ -17,3 +17,4 @@ API:
 - `DELETE /api/links/:id`: remove a link
 
 Links live in memory and are gone on restart.
+See LENS_SPIKE.md for a three-line summary of this repository.
