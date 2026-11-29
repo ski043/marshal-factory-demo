@@ -17,3 +17,4 @@ API:
 - `DELETE /api/links/:id`: remove a link
 
 Links live in memory and are gone on restart.
+Sandbox reader smoke test: see LENS_CHECK.md.
