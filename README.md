@@ -16,4 +16,4 @@ API:
 - `POST /api/links` with `{ "url", "title"?, "tags"? }`: add a link
 - `DELETE /api/links/:id`: remove a link
 
-Links live in memory and are gone on restart.
+Links live in memory and are lost on restart.
