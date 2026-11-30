@@ -17,3 +17,5 @@ API:
 - `DELETE /api/links/:id`: remove a link
 
 Links are kept in memory only and are lost on restart.
+
+See LENS_P33.md for a short repository summary.
