@@ -9,3 +9,4 @@
 9. Kepler-452b is an exoplanet orbiting in its star's habitable zone.
 10. 51 Pegasi b was the first exoplanet found around a Sun-like star.
 11. Pluto is a dwarf planet in the Kuiper Belt beyond Neptune.
+12. Ceres is a dwarf planet and the largest object in the asteroid belt.
