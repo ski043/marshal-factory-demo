@@ -36,3 +36,18 @@ test("saving a URL twice is a 409, even when only the trailing slash differs", a
   expect(await dup.json()).toEqual({ error: "already saved" });
   expect(await (await call(app, "/api/links")).json()).toHaveLength(1);
 });
+
+test("GET /api/links paginates newest first with a total count", async () => {
+  const app = createApp();
+  for (let i = 1; i <= 5; i++)
+    await call(app, "/api/links", { method: "POST", body: JSON.stringify({ url: `https://e${i}.example` }) });
+
+  const res = await call(app, "/api/links?page=2&limit=2");
+  expect(res.headers.get("X-Total-Count")).toBe("5");
+  expect((await res.json()).map((l: { title: string }) => l.title)).toEqual(["e3.example", "e2.example"]);
+
+  expect(await (await call(app, "/api/links?page=9&limit=2")).json()).toEqual([]);
+  expect((await call(app, "/api/links?page=0")).status).toBe(400);
+  expect((await call(app, "/api/links?limit=101")).status).toBe(400);
+  expect((await call(app, "/api/links?limit=abc")).status).toBe(400);
+});

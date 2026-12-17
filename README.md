@@ -12,7 +12,7 @@ bun run lint
 
 API:
 
-- `GET /api/links?tag=x`: list links, newest first
+- `GET /api/links?tag=x&page=1&limit=20`: list links, newest first. `page` starts at 1, `limit` defaults to 20 (max 100). The `X-Total-Count` header holds the total number of matching links. Bad values get a 400.
 - `POST /api/links` with `{ "url", "title"?, "tags"? }`: add a link
 - `DELETE /api/links/:id`: remove a link
 
