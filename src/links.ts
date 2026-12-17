@@ -4,6 +4,8 @@ export type NewLink = { url: string; title?: string; tags?: string[] };
 
 export class InvalidLink extends Error {}
 
+export class DuplicateLink extends Error {}
+
 const normalizeTags = (tags: string[]) => [...new Set(tags.map((t) => t.trim().toLowerCase()).filter(Boolean))];
 
 export function parseUrl(raw: string): URL {
@@ -26,6 +28,7 @@ export class LinkShelf {
 
   add(input: NewLink): Link {
     const url = parseUrl(input.url);
+    if (this.links.some((l) => l.url === url.toString())) throw new DuplicateLink("already saved");
     const link: Link = {
       id: this.nextId++,
       url: url.toString(),

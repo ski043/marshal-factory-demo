@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { InvalidLink, LinkShelf } from "./links";
+import { DuplicateLink, InvalidLink, LinkShelf } from "./links";
 
 const fixedClock = () => new Date("2026-01-01T00:00:00Z");
 
@@ -19,6 +19,15 @@ describe("LinkShelf", () => {
     const shelf = new LinkShelf();
     expect(() => shelf.add({ url: "not a url" })).toThrow(InvalidLink);
     expect(() => shelf.add({ url: "ftp://example.com" })).toThrow(InvalidLink);
+  });
+
+  test("rejects a URL already on the shelf, comparing normalized URLs", () => {
+    const shelf = new LinkShelf();
+    shelf.add({ url: "https://example.com" });
+    expect(() => shelf.add({ url: "https://example.com/" })).toThrow(DuplicateLink);
+    expect(() => shelf.add({ url: " https://example.com " })).toThrow(DuplicateLink);
+    expect(shelf.list()).toHaveLength(1);
+    expect(() => shelf.add({ url: "https://example.com/other" })).not.toThrow();
   });
 
   test("lists newest first and filters by tag", () => {

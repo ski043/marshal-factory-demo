@@ -1,4 +1,4 @@
-import { InvalidLink, LinkShelf, type NewLink } from "./links";
+import { DuplicateLink, InvalidLink, LinkShelf, type NewLink } from "./links";
 import { renderPage } from "./page";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -20,6 +20,7 @@ export function createApp(shelf = new LinkShelf()) {
         const body = (await req.json()) as NewLink;
         return json(shelf.add(body), 201);
       } catch (error) {
+        if (error instanceof DuplicateLink) return json({ error: "already saved" }, 409);
         if (error instanceof InvalidLink || error instanceof SyntaxError) return json({ error: error.message }, 400);
         throw error;
       }
