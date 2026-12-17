@@ -3,6 +3,14 @@ import { renderPage } from "./page";
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+
+function parsePositiveInt(raw: string | null, fallback: number): number | null {
+  if (raw === null) return fallback;
+  return /^\d+$/.test(raw) && Number(raw) > 0 ? Number(raw) : null;
+}
+
 export function createApp(shelf = new LinkShelf()) {
   return async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
@@ -12,7 +20,13 @@ export function createApp(shelf = new LinkShelf()) {
     }
 
     if (url.pathname === "/api/links" && req.method === "GET") {
-      return json(shelf.list(url.searchParams.get("tag") ?? undefined));
+      const page = parsePositiveInt(url.searchParams.get("page"), 1);
+      const limit = parsePositiveInt(url.searchParams.get("limit"), DEFAULT_LIMIT);
+      if (page === null || limit === null || limit > MAX_LIMIT)
+        return json({ error: `page and limit must be positive integers; limit <= ${MAX_LIMIT}` }, 400);
+      const all = shelf.list(url.searchParams.get("tag") ?? undefined);
+      const items = all.slice((page - 1) * limit, page * limit);
+      return Response.json(items, { headers: { "X-Total-Count": String(all.length) } });
     }
 
     if (url.pathname === "/api/links" && req.method === "POST") {
