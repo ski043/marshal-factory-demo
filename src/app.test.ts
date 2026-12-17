@@ -26,3 +26,13 @@ test("bad input is a 400, unknown ids are a 404", async () => {
   expect((await call(app, "/api/links", { method: "POST", body: "{" })).status).toBe(400);
   expect((await call(app, "/api/links/99", { method: "DELETE" })).status).toBe(404);
 });
+
+test("saving a URL twice is a 409, even when only the trailing slash differs", async () => {
+  const app = createApp();
+  const post = (url: string) => call(app, "/api/links", { method: "POST", body: JSON.stringify({ url }) });
+  expect((await post("https://example.com")).status).toBe(201);
+  const dup = await post("https://example.com/");
+  expect(dup.status).toBe(409);
+  expect(await dup.json()).toEqual({ error: "already saved" });
+  expect(await (await call(app, "/api/links")).json()).toHaveLength(1);
+});
